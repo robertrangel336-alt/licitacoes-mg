@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Licitações MG</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;padding:12px 16px;background:#000;color:#eee}
+:root{color-scheme:dark}
+.valor{font-size:20px;font-weight:bold;color:#6ee7a0;margin:4px 0}
+input,select,button{font-size:16px;padding:10px;width:100%;box-sizing:border-box;margin:4px 0}
+label{display:block;margin:6px 0}label input{width:auto}
+article{border:1px solid #333;background:#111;border-radius:8px;padding:10px;margin:10px 0;overflow-wrap:anywhere}
+small{color:#aaa}a{color:#8ab4f8}a{display:inline-block;padding:6px 0}article button{width:auto}
+.atalhos{display:flex;flex-wrap:wrap;gap:6px}.atalhos button{width:auto;border-radius:20px}
+.fonte{display:inline-block;background:#1c2b45;color:#cfe0ff;border-radius:4px;padding:2px 6px;font-size:13px;margin:6px 0}
+details{border:1px solid #333;border-radius:8px;padding:8px 10px;margin:8px 0}
+</style>
+</head>
+<body>
+<h2>Licitações abertas em MG</h2>
+<small>Site não oficial. Fonte: PNCP. Confira sempre o edital original.</small>
+<details><summary>Buscar direto no Portal de Minas</summary>
+<ol><li>Toque no link abaixo.</li><li>Tipo de Procedimento: Procedimento tradicional.</li><li>Procedimento de contratação: Cotação eletrônica.</li><li>Toque em Buscar (pode pedir CAPTCHA).</li></ol>
+<a href="https://www1.compras.mg.gov.br/n/procedimentolei14133/consulta/publico" target="_blank" rel="noopener">Abrir o Portal de Minas</a></details>
+<input id="busca" placeholder="Palavra: limpeza, capina, pintura...">
+<div class="atalhos" id="atalhos"></div>
+<select id="cidade"></select>
+<select id="plataforma"></select>
+<select id="ordem"><option value="prazo">Encerram primeiro</option><option value="valor">Maior valor primeiro</option></select>
+<label><input type="checkbox" id="servicos" checked> Só serviços (filtro aproximado)</label>
+<label><input type="checkbox" id="favoritas"> Só favoritas</label>
+<p id="info">Carregando...</p>
+<div id="lista"></div>
+<button id="mais" hidden>Mostrar mais</button>
+<script>
+const $ = id => document.getElementById(id);
+const sem = t => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+let dados = [], limite = 50, fav = new Set();
+try { fav = new Set(JSON.parse(localStorage.getItem("fav")) || []); } catch (e) {}
+
+function ehServico(o) {
+  const t = sem(o);
+  if (/^.{0,60}(aquisicao|fornecimento de|compra de)/.test(t)) return /servico|mao de obra/.test(t);
+  return /servico|limpeza|manutencao|pintura|capina|rocada|reforma|obra|instalacao|coleta|transporte|locacao|mao de obra|higienizacao|dedetizacao|poda|lavagem/.test(t);
+}
+function el(tag, texto) { const e = document.createElement(tag); e.textContent = texto; return e; }
+function opcoes(id, titulo, valores) {
+  $(id).replaceChildren(new Option(titulo, ""), ...[...new Set(valores)].filter(Boolean).sort((a, b) => a.localeCompare(b)).map(v => new Option(v, v)));
+}
+function mostrar() {
+  const q = sem($("busca").value).trim(), cid = $("cidade").value, plat = $("plataforma").value;
+  const agora = Date.now();
+  const r = dados.filter(i =>
+    (!i.prazo || new Date(i.prazo + "-03:00").getTime() > agora) &&
+    (!q || sem(i.objeto + " " + i.orgao + " " + i.unidade).includes(q)) &&
+    (!cid || i.cidade === cid) && (!plat || i.plataforma === plat) &&
+    (!$("servicos").checked || ehServico(i.objeto)) &&
+    (!$("favoritas").checked || fav.has(i.id)));
+  if ($("ordem").value === "valor") r.sort((a, b) => (b.valor || 0) - (a.valor || 0));
+  $("lista").replaceChildren(...r.slice(0, limite).map(i => {
+    const a = document.createElement("article");
+    const prazo = i.prazo ? new Date(i.prazo).toLocaleString("pt-BR", {dateStyle: "short", timeStyle: "short"}) : "ver edital";
+    const valor = i.valor ? i.valor.toLocaleString("pt-BR", {style: "currency", currency: "BRL"}) : "não informado";
+    const destaque = el("div", "Valor estimado: " + valor); destaque.className = "valor";
+    const disputa = el("div", "Modo de disputa: " + (i.disputa || "não informado"));
+    const dias = i.prazo ? Math.floor((new Date(i.prazo + "-03:00") - agora) / 864e5) : null;
+    const resta = dias === null ? "" : dias < 1 ? " (menos de 1 dia!)" : " (faltam " + dias + (dias === 1 ? " dia)" : " dias)");
+    const fonte = el("span", "PNCP · enviado por: " + (i.plataforma || "não informado")); fonte.className = "fonte";
+    const num = el("small", "Número: " + (i.numero || "-") + " · Processo: " + (i.processo || "-"));
+    const link = el("a", "Ver edital"); link.href = i.link; link.target = "_blank"; link.rel = "noopener";
+    const b = el("button", fav.has(i.id) ? "★ Favorita" : "☆ Favoritar");
+    b.onclick = () => { fav.has(i.id) ? fav.delete(i.id) : fav.add(i.id); try { localStorage.setItem("fav", JSON.stringify([...fav])); } catch (e) {} mostrar(); };
+    a.append(el("strong", i.cidade + " · até " + prazo + resta), document.createElement("br"), fonte, el("p", i.objeto), destaque, disputa, num, document.createElement("br"), el("small", i.orgao + " · " + i.modalidade), document.createElement("br"), link, " ", b);
+    return a;
+  }));
+  $("info").textContent = r.length + " encontradas · atualizado em " + window.atualizado;
+  $("mais").hidden = r.length <= limite;
+}
+["ordem", "busca", "cidade", "plataforma", "servicos", "favoritas"].forEach(id => $(id).addEventListener("input", () => { limite = 50; mostrar(); }));
+["Limpeza", "Capina", "Pintura", "Entulho", "Manutenção", "Todos"].forEach(p => {
+  const b = el("button", p);
+  b.onclick = () => { $("busca").value = p === "Todos" ? "" : p; limite = 50; mostrar(); };
+  $("atalhos").append(b);
+});
+$("mais").onclick = () => { limite += 50; mostrar(); };
+fetch("dados.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
+  dados = d.itens; window.atualizado = new Date(d.atualizado).toLocaleString("pt-BR", {dateStyle: "short", timeStyle: "short"});
+  opcoes("cidade", "Todas as cidades", dados.map(i => i.cidade));
+  opcoes("plataforma", "Todas as plataformas", dados.map(i => i.plataforma));
+  mostrar();
+}).catch(() => $("info").textContent = "Não foi possível carregar os dados.");
+</script>
+</body>
+</html>
