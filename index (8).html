@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Licitações MG | Robert Rangel</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fundo:#121416;--face:#1a1d20;--tinta:#eceae4;--suave:#a2a8ad;--linha:#30353a;--ouro:#e3aa3c;--sobre:#1c1403;--urgente:#ff7a5c;--faixa:#10364b}
+:root[data-tema=claro]{color-scheme:light;--fundo:#f3f4f5;--face:#fff;--tinta:#171a1d;--suave:#575f66;--linha:#d8dce0;--ouro:#855600;--sobre:#fff;--urgente:#b3341b;--faixa:#10364b}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.45 "Source Sans 3",system-ui,sans-serif}
+.caixa{max-width:1200px;margin:auto;padding:0 16px}
+h1,h2,h3,.valor,.dias b{font-family:Archivo,system-ui,sans-serif}
+p{margin:0}a{color:var(--ouro)}.suave,small{color:var(--suave)}
+input,select,button{font:inherit;color:inherit;background:var(--face);border:1px solid var(--linha);border-radius:6px;min-height:44px;padding:8px 12px}
+input,select{width:100%}button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--suave)}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+.forte,[aria-pressed=true]{background:var(--ouro);color:var(--sobre);border-color:var(--ouro)}
+header{background:var(--faixa);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 18px}
+header .caixa{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+h1{margin:0;font-size:clamp(28px,5vw,44px);font-stretch:75%;font-weight:800;line-height:1.05}
+header p{color:#c5d5df;max-width:60ch;margin-top:4px}
+#tema{background:transparent;color:#fff;border-color:#ffffff55;white-space:nowrap}
+.agenda{margin-top:18px}
+h3{font-size:16px;margin:0 0 8px;font-weight:600}
+#agenda{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}
+#agenda button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:112px;padding:4px 0;min-width:0;background:none;border:0;font-size:13px;font-weight:400}
+#agenda i{display:block;width:100%;background:var(--linha);border-radius:3px 3px 0 0;margin:2px 0;min-height:2px}
+#agenda button:hover i,#agenda [aria-pressed=true] i{background:var(--ouro)}
+#agenda [aria-pressed=true]{color:var(--ouro);font-weight:700}
+.topo{position:sticky;top:0;z-index:3;background:var(--fundo);padding:10px 0;margin-top:8px;border-bottom:1px solid var(--linha)}
+.linha{display:flex;gap:8px}
+.rolar{display:flex;gap:8px;overflow-x:auto;padding-top:8px;scrollbar-width:none}
+.rolar button{white-space:nowrap;min-height:36px;padding:4px 12px}
+.grade{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:start}
+main{min-width:0}
+.abas{display:flex;gap:20px;border-bottom:1px solid var(--linha);margin-top:8px}
+.abas button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 0}
+.abas [aria-selected=true]{border-color:var(--ouro)}
+#alerta{color:var(--urgente);font-weight:700}
+article{display:grid;grid-template-columns:54px minmax(0,1fr);column-gap:14px;padding:18px 0;border-bottom:1px solid var(--linha)}
+.dias{text-align:center;line-height:1.05}.dias b{display:block;font-size:30px;font-stretch:75%}
+.urgente{color:var(--urgente)}.urgente small{color:inherit}
+h2{font-size:17px;font-weight:600;margin:0 0 4px;overflow-wrap:anywhere;line-height:1.3}
+.corta{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.valor{font-size:21px;font-weight:700;font-stretch:85%;margin:8px 0 2px;color:var(--ouro)}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.acoes a,.acoes button{min-height:40px;padding:6px 12px;border:1px solid var(--linha);border-radius:6px;text-decoration:none;font-weight:600;color:var(--tinta);display:inline-flex;align-items:center}
+.acoes .principal{background:var(--ouro);border-color:var(--ouro);color:var(--sobre)}
+.acoes [aria-pressed=true]{background:none;color:var(--ouro);border-color:var(--ouro)}
+.extra{grid-column:1/-1;font-size:15px;overflow-wrap:anywhere;margin-top:12px}.extra ul{padding-left:18px}.extra li{margin:8px 0}
+#mais{width:100%;margin:16px 0}
+.grupo{margin:14px 0}.grupo summary{font-weight:700;cursor:pointer;padding:6px 0}
+.grupo button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;border-radius:3px;margin:3px 0;font-weight:400;background:linear-gradient(90deg,color-mix(in srgb,var(--ouro) 22%,transparent) var(--p),transparent 0)}
+aside{position:fixed;inset:0;z-index:5;background:var(--fundo);overflow-y:auto;visibility:hidden;transform:translateY(24px);opacity:0;transition:.2s}
+aside.aberto{visibility:visible;transform:none;opacity:1}
+.campos{display:grid;gap:14px;padding:16px}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margin-bottom:6px}
+#tipos,#escolhidas{display:flex;flex-wrap:wrap;gap:6px}#tipos button,#escolhidas button{min-height:36px;padding:3px 10px;font-weight:400}
+.marca{display:flex;align-items:center;gap:10px}.marca input{width:20px;min-height:20px;accent-color:var(--ouro)}
+.pe{position:sticky;bottom:0;background:var(--fundo);border-top:1px solid var(--linha);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}.pe button{flex:1}
+footer{border-top:1px solid var(--linha);padding:20px 0 32px;margin-top:24px;color:var(--suave)}
+@media(max-width:560px){#agenda{grid-template-columns:repeat(7,1fr)}#agenda button{height:84px}}
+@media(min-width:900px){.grade{grid-template-columns:280px minmax(0,1fr)}
+aside{position:sticky;top:112px;visibility:visible;transform:none;opacity:1;max-height:calc(100dvh - 112px);z-index:1;transition:none}
+.campos{padding:16px 8px 16px 2px}.pe{padding:10px 0}#abrir,#ver{display:none}
+article{grid-template-columns:70px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>try{if(localStorage.getItem("tema")==="claro")document.documentElement.dataset.tema="claro"}catch{}</script>
+</head>
+<body>
+<header><div class="caixa"><div><h1>Licitações MG</h1><p>Propostas abertas em Minas Gerais, por Robert Rangel. Site não oficial com dados do PNCP: confira sempre o edital.</p></div><button id="tema">Mudar tema</button></div></header>
+<section class="caixa agenda"><h3>Quantas encerram em cada dia. Toque para ver.</h3><div id="agenda"></div></section>
+<div class="topo"><div class="caixa">
+<div class="linha"><input id="q" type="search" placeholder="Buscar: pintura -veículo" aria-label="Buscar palavras; use - para excluir"><button id="abrir" class="forte">Filtros</button></div>
+<div class="rolar" id="atalhos"></div>
+</div></div>
+<div class="caixa grade">
+<aside id="painel" aria-label="Filtros">
+<div class="campos">
+<fieldset><legend>Tipo de serviço (pode marcar vários)</legend><div id="tipos"></div></fieldset>
+<label>Cidades (pode escolher várias)<input id="cidade" list="cidades" placeholder="Digite e toque na cidade"><datalist id="cidades"></datalist></label><div id="escolhidas"></div>
+<label>Órgão<input id="orgao" list="orgaos" placeholder="Digite parte do nome"><datalist id="orgaos"></datalist></label>
+<label>Modalidade<select id="modalidade"></select></label>
+<label>Esfera<select id="esfera"></select></label>
+<label>Poder<select id="poder"></select></label>
+<label>Tipo de instrumento<select id="instrumento"></select></label>
+<label>Modo de disputa<select id="disputa"></select></label>
+<label>Plataforma<select id="plataforma"></select></label>
+<div class="linha"><label>Valor mínimo (R$)<input id="min" type="number" inputmode="numeric" min="0"></label><label>Valor máximo (R$)<input id="max" type="number" inputmode="numeric" min="0"></label></div>
+<label>Encerra em até<select id="ate"><option value="">Qualquer prazo</option><option value="3">3 dias</option><option value="7">7 dias</option><option value="15">15 dias</option><option value="30">30 dias</option></select></label>
+<label>Dar tempo de preparar: faltam pelo menos<select id="desde"><option value="">Qualquer prazo</option><option value="2">2 dias</option><option value="5">5 dias</option><option value="10">10 dias</option></select></label>
+<label>Publicadas<select id="pub"><option value="">Em qualquer data</option><option value="1">Nas últimas 24 horas</option><option value="3">Nos últimos 3 dias</option><option value="7">Nos últimos 7 dias</option></select></label>
+<label>Ordenar por<select id="ordem"><option value="prazo">Encerram primeiro</option><option value="novo">Publicadas por último</option><option value="valor">Maior valor</option><option value="menor">Menor valor</option></select></label>
+<label class="marca"><input type="checkbox" id="comValor">Só com valor informado</label>
+<label class="marca"><input type="checkbox" id="srp">Só registro de preços</label>
+<label class="marca"><input type="checkbox" id="servicos">Só serviços (aproximado)</label>
+</div>
+<div class="pe linha"><button id="limpar">Limpar filtros</button><button id="ver" class="forte">Ver resultados</button></div>
+</aside>
+<main>
+<div class="abas" role="tablist"><button role="tab" id="aLista" aria-selected="true">Oportunidades</button><button role="tab" id="aResumo" aria-selected="false">Resumo por cidade e órgão</button></div>
+<p id="alerta" role="alert"></p>
+<p id="info" class="suave" style="margin-top:12px" aria-live="polite">Carregando licitações...</p>
+<div id="lista"></div><button id="mais" hidden>Mostrar mais</button>
+<div id="resumo" hidden></div>
+<footer><p id="conf"></p><p><a href="https://www1.compras.mg.gov.br/n/procedimentolei14133/consulta/publico" target="_blank" rel="noopener">Buscar cotações no Portal de Compras MG</a></p></footer>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const sem=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const ler=(k,p)=>{try{return JSON.parse(localStorage.getItem(k))??p}catch{return p}};
+const gravar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const CAMPOS=["q","orgao","modalidade","esfera","poder","instrumento","disputa","plataforma","min","max","ate","desde","pub","ordem","comValor","srp","servicos"];
+const REGIAO=["juiz de fora","matias barbosa","santos dumont","lima duarte","bicas","mar de espanha","coronel pacheco","chacara","ewbank da camara","piau","belmiro braga","simao pereira","santana do deserto","pedro teixeira","goiana","rio novo"];
+const NOMES={esfera:{F:"Federal",E:"Estadual",M:"Municipal",D:"Distrital"},poder:{E:"Executivo",L:"Legislativo",J:"Judiciário",N:"Não se aplica"}};
+const TIPOS={"Limpeza":/limpeza|higienizacao|conservacao predial/,"Pintura":/pintura/,"Obras e reforma":/reforma|\bobras?\b|construcao|alvenaria|pedreiro|telhado|cobertura metalica/,"Elétrica":/eletric/,"Hidráulica":/hidraulic|encanamento|esgoto/,"Entulho e coleta":/entulho|cacamba|coleta|residuos/,"Capina e poda":/capina|rocada|\bpoda\b|jardinagem/,"Serralheria e cercas":/serralheria|\bcercas?\b|concertina|alambrado|portao|gradil/,"Dedetização":/dedetizacao|desinsetizacao|desratizacao/,"Transporte e frete":/transporte|\bfrete\b|carreto/};
+const salvo=ler("filtros2",{});let tipos=new Set(salvo.tipos||[]),cidades=new Set(salvo.cidades||[]),diaSel=null;
+const diaDe=ms=>new Date(ms).toLocaleDateString("en-CA",{timeZone:"America/Sao_Paulo"});
+let dados=[],limite=20,filtrados=[],aba="lista",atualizado="",fav=new Set(ler("fav",[])),chip=ler("chips",{});
+const data=s=>new Date(s+"-03:00");
+const servico=o=>{const t=sem(o);return /^.{0,60}(aquisicao|fornecimento de|compra de)/.test(t)?/servico|mao de obra/.test(t):/servico|limpeza|manutencao|pintura|capina|rocada|reforma|\bobras?\b|instalacao|coleta|transporte|locacao|higienizacao|dedetizacao|poda|lavagem/.test(t)};
+function el(tag,texto,classe){const e=document.createElement(tag);if(texto)e.textContent=texto;if(classe)e.className=classe;return e}
+function link(texto,url){const a=el("a",texto);a.href=url;a.target="_blank";a.rel="noopener";return a}
+function cartao(i){
+const a=el("article"),lado=el("div"),corpo=el("div");
+const d=i.prazo?Math.floor((data(i.prazo)-Date.now())/864e5):null;
+lado.className="dias"+(d!==null&&d<3?" urgente":"");
+lado.append(el("b",d===null?"?":d<1?"<1":d),el("small",d===1||d===0?"dia":"dias"));
+const t=el("h2",i.objeto,"corta");t.onclick=()=>t.classList.toggle("corta");
+const acoes=el("div","","acoes");
+const ed=link("Ver edital",i.link);ed.className="principal";acoes.append(ed);
+if(/^https?:\/\//.test(i.origem))acoes.append(link("Enviar proposta",i.origem));
+const b=el("button",fav.has(i.id)?"★ Salva":"☆ Salvar");
+b.setAttribute("aria-pressed",fav.has(i.id));b.onclick=()=>{fav.has(i.id)?fav.delete(i.id):fav.add(i.id);gravar("fav",[...fav]);b.textContent=fav.has(i.id)?"★ Salva":"☆ Salvar";b.setAttribute("aria-pressed",fav.has(i.id));if(chip.salvas)mostrar()};
+acoes.append(b);
+const extra=el("div","","extra");extra.hidden=true;
+const det=el("button","Itens e anexos");det.onclick=()=>{extra.hidden=!extra.hidden;if(!extra.hidden&&!extra.hasChildNodes())detalhar(i,extra)};
+const env=el("button","Compartilhar");env.onclick=async()=>{try{if(navigator.share)await navigator.share({title:i.objeto,url:i.link});else{await navigator.clipboard.writeText(i.link);env.textContent="Link copiado"}}catch{}};
+acoes.append(det,env);
+const nova=i.publicado&&Date.now()-data(i.publicado)<1728e5;
+corpo.append(t,el("p",(nova?"Nova em ":"")+i.cidade+", "+i.orgao,"suave"),el("p",i.valor?i.valor.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}):"Valor não informado","valor"),el("p",i.modalidade+(i.srp?", registro de preços":""),"suave"),el("small",(i.prazo?"Encerra "+new Date(i.prazo).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"Prazo no edital")+". Nº "+(i.numero||"-")),acoes);
+a.append(lado,corpo,extra);return a}
+async function detalhar(i,alvo){
+alvo.textContent="Consultando o PNCP...";
+const m=i.link.match(/editais\/(\d+)\/(\d+)\/(\d+)/);
+const base=m&&`https://pncp.gov.br/api/pncp/v1/orgaos/${m[1]}/compras/${m[2]}/${m[3]}`;
+const pegar=async u=>{const r=await fetch(base+u);if(!r.ok)throw 0;return r.status===204?[]:r.json()};
+const [itens,arqs]=await Promise.allSettled([pegar("/itens?pagina=1&tamanhoPagina=50"),pegar("/arquivos")]);
+alvo.textContent="";
+const bloco=(titulo,res,linha)=>{alvo.append(el("strong",titulo));
+if(res.status!=="fulfilled"||!Array.isArray(res.value)){alvo.append(el("p","O PNCP não respondeu. Abra o edital para ver."));return}
+if(!res.value.length){alvo.append(el("p","Nada publicado."));return}
+const ul=el("ul");res.value.forEach(x=>{const li=el("li");li.append(linha(x));ul.append(li)});alvo.append(ul)};
+bloco("Itens (até 50)",itens,x=>`${x.descricao}: ${x.quantidade??"?"} ${x.unidadeMedida||""}, unitário ${x.valorUnitarioEstimado?x.valorUnitarioEstimado.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}):"não informado"}. ${x.tipoBeneficioNome||""}`);
+bloco("Anexos",arqs,x=>link(x.titulo||"Baixar arquivo",x.url||x.uri))}
+function desenhar(){
+const r=filtrados;
+$("lista").replaceChildren(...r.slice(0,limite).map(cartao));
+$("mais").hidden=aba!=="lista"||r.length<=limite;
+$("info").textContent=r.length?r.length.toLocaleString("pt-BR")+" licitações. Atualizado em "+atualizado:"Nenhuma licitação com esses filtros. Remova algum para ver mais.";
+$("resumo").replaceChildren(...[["cidade","Por cidade"],["modalidade","Por modalidade"],["orgao","Por órgão"],["plataforma","Por plataforma"]].map(([c,titulo])=>{
+const cont={};r.forEach(i=>{if(i[c])cont[i[c]]=(cont[i[c]]||0)+1});
+const ord=Object.entries(cont).sort((a,b)=>b[1]-a[1]),g=el("details","","grupo");g.open=c==="cidade";
+g.append(el("summary",titulo+" ("+ord.length+")"));
+ord.forEach(([nome,n])=>{const b=el("button");b.style.setProperty("--p",n/ord[0][1]*100+"%");b.append(el("span",nome),el("strong",n));
+b.onclick=()=>{if(c==="cidade"){cidades=new Set([nome]);pintarCidades()}else $(c).value=nome;limite=20;trocar("lista");mostrar()};g.append(b)});
+return g}))}
+function trocar(nova){aba=nova;const l=aba==="lista";$("lista").hidden=!l;$("mais").hidden=!l||filtrados.length<=limite;$("resumo").hidden=l;$("aLista").setAttribute("aria-selected",l);$("aResumo").setAttribute("aria-selected",!l)}
+function mostrar(){
+const v={};CAMPOS.forEach(c=>v[c]=$(c).type==="checkbox"?$(c).checked:$(c).value);gravar("filtros2",{...v,tipos:[...tipos],cidades:[...cidades]});gravar("chips",chip);
+const termos=sem(v.q).split(/\s+/).filter(Boolean),agora=Date.now();
+const r=dados.filter(i=>{
+const t=i._busca,p=i.prazo?data(i.prazo).getTime():null;
+return(!p||p>agora)
+&&termos.every(x=>x[0]==="-"&&x.length>1?!t.includes(x.slice(1)):t.includes(x))
+&&["modalidade","esfera","poder","instrumento","disputa","plataforma"].every(c=>!v[c]||i[c]===v[c])
+&&(!cidades.size||cidades.has(i.cidade))
+&&(!tipos.size||[...tipos].some(k=>TIPOS[k]&&TIPOS[k].test(i._obj)))
+&&(!v.desde||!p||p-agora>=v.desde*864e5)
+&&(!v.pub||(i.publicado&&agora-data(i.publicado)<=v.pub*864e5))
+&&(!v.comValor||i.valor>0)
+&&(!v.orgao||sem(i.orgao+" "+i.unidade).includes(sem(v.orgao)))
+&&(!v.min||i.valor>=+v.min)&&(!v.max||(i.valor&&i.valor<=+v.max))
+&&(!v.ate||(p&&p-agora<=v.ate*864e5))
+&&(!v.srp||i.srp)&&(!v.servicos||servico(i.objeto))
+&&(!chip.regiao||REGIAO.includes(sem(i.cidade)))
+&&(!chip.salvas||fav.has(i.id))
+&&(!chip.cotep||(i.esfera==="Estadual"&&/dispensa/i.test(i.modalidade)))
+&&(!chip.novas||(i.publicado&&agora-data(i.publicado)<1728e5))});
+const o={valor:(a,b)=>(b.valor||0)-(a.valor||0),menor:(a,b)=>(a.valor||1e15)-(b.valor||1e15),novo:(a,b)=>b.publicado.localeCompare(a.publicado),prazo:(a,b)=>(a.prazo||"9999").localeCompare(b.prazo||"9999")};
+r.sort(o[v.ordem]);
+agenda(r);filtrados=diaSel?r.filter(i=>i.prazo&&diaDe(data(i.prazo))===diaSel):r;desenhar();
+const n=CAMPOS.filter(c=>!["q","ordem"].includes(c)&&v[c]).length+tipos.size+cidades.size;
+$("abrir").textContent="Filtros"+(n?" ("+n+")":"");
+$("ver").textContent="Ver "+filtrados.length+" resultados"}
+function agenda(r){
+const cont={};r.forEach(i=>{if(i.prazo){const k=diaDe(data(i.prazo));cont[k]=(cont[k]||0)+1}});
+const dias=[...Array(14)].map((_,n)=>diaDe(Date.now()+n*864e5)),max=Math.max(1,...dias.map(k=>cont[k]||0));
+$("agenda").replaceChildren(...dias.map(k=>{const n=cont[k]||0,b=el("button"),barra=el("i");barra.style.height=n/max*60+"%";
+const rotulo=k.slice(8)+"/"+k.slice(5,7);b.setAttribute("aria-pressed",diaSel===k);b.setAttribute("aria-label",n+" encerram em "+rotulo);
+b.append(el("strong",String(n)),barra,el("small",rotulo));b.onclick=()=>{diaSel=diaSel===k?null:k;limite=20;trocar("lista");mostrar()};return b}))}
+function pintarCidades(){$("escolhidas").replaceChildren(...[...cidades].map(c=>{const b=el("button",c+" ×");b.setAttribute("aria-label","Remover "+c);b.onclick=()=>{cidades.delete(c);pintarCidades();limite=20;mostrar()};return b}))}
+function pintarTipos(){$("tipos").replaceChildren(...Object.keys(TIPOS).map(k=>{const b=el("button",k);b.setAttribute("aria-pressed",tipos.has(k));b.onclick=()=>{tipos.has(k)?tipos.delete(k):tipos.add(k);b.setAttribute("aria-pressed",tipos.has(k));limite=20;mostrar()};return b}))}
+[["regiao","Juiz de Fora e região"],["novas","Novas"],["salvas","Salvas"],["cotep","Cotações do Estado"]].forEach(([k,nome])=>{
+const b=el("button",nome);b.setAttribute("aria-pressed",!!chip[k]);
+b.onclick=()=>{chip[k]=!chip[k];b.setAttribute("aria-pressed",chip[k]);limite=20;mostrar()};$("atalhos").append(b)});
+let espera;CAMPOS.forEach(c=>$(c).addEventListener("input",()=>{clearTimeout(espera);espera=setTimeout(()=>{limite=20;mostrar()},150)}));
+$("cidade").addEventListener("input",()=>{const x=sem($("cidade").value),c=[...$("cidades").options].map(o=>o.value).find(n=>sem(n)===x);if(c){cidades.add(c);$("cidade").value="";pintarCidades();limite=20;mostrar()}});
+const painel=aberto=>{$("painel").classList.toggle("aberto",aberto);document.body.style.overflow=aberto?"hidden":""};
+$("abrir").onclick=()=>painel(true);$("ver").onclick=()=>painel(false);
+addEventListener("keydown",e=>{if(e.key==="Escape")painel(false)});
+$("mais").onclick=()=>{limite+=20;desenhar()};
+$("tema").onclick=()=>{const d=document.documentElement,claro=d.dataset.tema!=="claro";d.dataset.tema=claro?"claro":"";try{localStorage.setItem("tema",claro?"claro":"escuro")}catch{}};
+$("limpar").onclick=()=>{CAMPOS.forEach(c=>$(c).type==="checkbox"?$(c).checked=false:$(c).value=c==="ordem"?"prazo":"");tipos.clear();cidades.clear();chip={};diaSel=null;[...$("atalhos").children].forEach(b=>b.setAttribute("aria-pressed","false"));pintarTipos();pintarCidades();limite=20;mostrar()};
+$("aLista").onclick=()=>trocar("lista");$("aResumo").onclick=()=>trocar("resumo");
+fetch("dados.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
+dados=d.itens.map(i=>({publicado:"",origem:"",...i,esfera:NOMES.esfera[i.esfera]||"",poder:NOMES.poder[i.poder]||"",_obj:sem(i.objeto),_busca:sem([i.objeto,i.orgao,i.unidade,i.cidade,i.numero,i.processo].join(" "))}));
+atualizado=new Date(d.atualizado).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
+if(Date.now()-new Date(d.atualizado)>1728e5)$("alerta").textContent="Atenção: a lista não é atualizada há mais de 2 dias.";
+["modalidade","esfera","poder","instrumento","disputa","plataforma"].forEach(c=>$(c).replaceChildren(new Option("Todos",""),...[...new Set(dados.map(i=>i[c]))].filter(Boolean).sort((a,b)=>a.localeCompare(b)).map(x=>new Option(x))));
+$("cidades").replaceChildren(...[...new Set(dados.map(i=>i.cidade))].filter(Boolean).sort((a,b)=>a.localeCompare(b)).map(x=>new Option(x)));
+$("orgaos").replaceChildren(...[...new Set(dados.map(i=>i.orgao))].sort().map(x=>new Option(x)));
+CAMPOS.forEach(c=>{if(c in salvo)$(c).type==="checkbox"?$(c).checked=salvo[c]:$(c).value=salvo[c]});
+if(!$("ordem").value)$("ordem").value="prazo";
+pintarTipos();pintarCidades();
+if(d.conferencia)$("conf").textContent="Última coleta: o PNCP informou "+d.conferencia.pncp.toLocaleString("pt-BR")+" propostas abertas em MG e o robô leu "+d.conferencia.site.toLocaleString("pt-BR")+".";
+mostrar()}).catch(()=>$("info").textContent="Não foi possível carregar os dados. Recarregue a página.");
+</script>
+</body>
+</html>
